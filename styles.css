@@ -1,0 +1,37 @@
+:root {
+  --navy: #10233f;
+  --ink: #17243b;
+  --muted: #64748b;
+  --orange: #e77a33;
+  --paper: #f5f7fa;
+}
+
+body { color: var(--ink); background: var(--paper); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.bg-navy { background-color: var(--navy); }
+.navbar-brand { letter-spacing: .02em; }
+.hero-section { background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%); }
+.py-lg-6 { padding-top: 6rem; padding-bottom: 6rem; }
+.eyebrow { color: #a64b13; font-size: .75rem; font-weight: 800; letter-spacing: .14em; }
+.text-accent { color: var(--orange); }
+.hero-image-wrap { position: relative; }
+.hero-image { display: block; width: 100%; aspect-ratio: 1.28; object-fit: cover; border-radius: 1.25rem; box-shadow: 0 1.5rem 3.5rem #10233f25; }
+.image-caption { position: absolute; right: 1rem; bottom: 1rem; padding: .8rem 1rem; border-radius: .75rem; background: #fff; color: var(--ink); font-size: .9rem; font-weight: 600; box-shadow: 0 .5rem 1.5rem #10233f20; }
+.caption-dot { display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 50%; background: var(--orange); }
+.section-pad { padding: 5rem 0; }
+.interest-card { padding: 1.5rem; border: 1px solid #e1e7ef; border-radius: 1rem; background: #fff; transition: transform .18s ease, box-shadow .18s ease; }
+.interest-card:hover { transform: translateY(-4px); box-shadow: 0 1rem 2rem #10233f12; }
+.interest-number { display: block; margin-bottom: 1.5rem; color: var(--orange); font-size: .8rem; font-weight: 800; letter-spacing: .1em; }
+.interest-card h3, .resume-block h3 { font-size: 1.2rem; font-weight: 700; }
+.interest-card p { color: var(--muted); line-height: 1.7; }
+.resume-section { background: #eef2f6; }
+.resume-block { display: grid; grid-template-columns: minmax(110px, .35fr) 1fr; gap: 1.25rem; padding: 1.5rem 0; border-top: 1px solid #d5dde7; }
+.resume-label { color: #a64b13; font-size: .75rem; font-weight: 800; letter-spacing: .1em; }
+.resume-list { padding-left: 1.1rem; color: var(--muted); }
+.resume-list li + li { margin-top: .35rem; }
+.site-footer { background: var(--navy); color: #e8edf5; font-size: .9rem; }
+
+@media (max-width: 575.98px) {
+  .resume-block { grid-template-columns: 1fr; gap: .6rem; }
+  .section-pad { padding: 3.5rem 0; }
+  .image-caption { right: .6rem; bottom: .6rem; font-size: .78rem; }
+}

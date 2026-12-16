@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play Court IQ, a basketball decision-making quiz.">
+  <title>Court IQ | Daniel Greene</title>
+  <style>
+    :root { color-scheme: light; --navy:#14243a; --ink:#192639; --muted:#607087; --orange:#ed7932; --paper:#f5f2ec; --line:#e4e8ee; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; display:grid; place-items:center; padding:1.25rem; background:radial-gradient(circle at 85% 12%,#f7d8c3 0,transparent 30%),linear-gradient(145deg,#f6f2eb,#e8eef4); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .app { width:min(760px,100%); overflow:hidden; border:1px solid #ffffffb0; border-radius:1.5rem; background:#fff; box-shadow:0 2rem 5rem #14243a22; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.2rem 1.5rem; background:var(--navy); color:#fff; }
+    .brand { font-weight:800; letter-spacing:.03em; }
+    .brand span { color:#ffac73; }
+    header a { color:#fff; font-size:.9rem; }
+    main { padding:clamp(1.25rem,5vw,2.5rem); }
+    .eyebrow { margin:0 0 .45rem; color:#a54812; font-size:.72rem; font-weight:800; letter-spacing:.15em; }
+    h1 { margin:.1rem 0 .5rem; font-size:clamp(2rem,6vw,3rem); letter-spacing:-.05em; }
+    .intro { margin:0 0 1.5rem; color:var(--muted); }
+    .score-row { display:flex; justify-content:space-between; gap:1rem; margin-bottom:1.3rem; padding:.85rem 1rem; border:1px solid var(--line); border-radius:.8rem; background:#f8fafc; font-size:.9rem; }
+    .score-row strong { color:var(--navy); }
+    .progress-track { height:.45rem; overflow:hidden; margin-bottom:1.5rem; border-radius:99px; background:#e9edf2; }
+    .progress-bar { width:0; height:100%; border-radius:inherit; background:var(--orange); transition:width .25s ease; }
+    .question-card { padding:1.25rem; border:1px solid var(--line); border-radius:1rem; background:#fff; }
+    .question-number { color:#a54812; font-size:.8rem; font-weight:800; text-transform:uppercase; letter-spacing:.1em; }
+    h2 { margin:.55rem 0 1.1rem; font-size:clamp(1.2rem,3vw,1.55rem); line-height:1.35; }
+    .answers { display:grid; gap:.65rem; }
+    .answer { width:100%; padding:.85rem 1rem; border:1px solid #d7dfe8; border-radius:.7rem; background:#fff; color:var(--ink); text-align:left; font:inherit; cursor:pointer; transition:border-color .15s,background .15s,transform .15s; }
+    .answer:hover:not(:disabled), .answer:focus-visible { transform:translateY(-1px); border-color:var(--orange); outline:3px solid #ed793233; }
+    .answer:disabled { cursor:default; }
+    .answer.correct { border-color:#198754; background:#edf8f1; }
+    .answer.incorrect { border-color:#c44536; background:#fff1ef; }
+    .feedback { min-height:3.2rem; margin:1rem 0 0; color:var(--muted); line-height:1.5; }
+    .controls { display:flex; justify-content:flex-end; gap:.6rem; margin-top:1rem; }
+    .button { padding:.75rem 1.1rem; border:0; border-radius:.7rem; background:var(--navy); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+    .button:hover { background:#294363; }
+    .button:disabled { opacity:.45; cursor:not-allowed; }
+    .button.secondary { border:1px solid #cbd5e1; background:#fff; color:var(--ink); }
+    .button.secondary:hover { background:#f3f5f8; }
+    .result { padding:1.2rem; border-radius:1rem; background:#f5f7fa; text-align:center; }
+    .result h2 { margin:.2rem 0 .6rem; }
+    .result p { color:var(--muted); }
+    .hidden { display:none !important; }
+    .footer-note { margin:1rem 0 0; color:var(--muted); font-size:.8rem; text-align:center; }
+    @media(max-width:480px) { header { align-items:flex-start; flex-direction:column; } .score-row { align-items:flex-start; flex-direction:column; gap:.25rem; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header><span class="brand">COURT<span>IQ</span></span><a href="basketball.html">← Basketball page</a></header>
+    <main>
+      <p class="eyebrow">READ THE FLOOR</p>
+      <h1>Court IQ</h1>
+      <p class="intro">Eight quick scenarios. Pick the smart next play, learn from the explanation, and see how many you can get right.</p>
+      <section id="game" aria-label="Basketball decision quiz">
+        <div class="score-row"><span>Question <strong id="questionCount">1 / 8</strong></span><span>Score <strong id="score">0</strong></span><span>Best <strong id="bestScore">0</strong></span></div>
+        <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div class="progress-bar" id="progressBar"></div></div>
+        <article class="question-card">
+          <div class="question-number" id="questionLabel">Scenario 1</div>
+          <h2 id="questionText"></h2>
+          <div class="answers" id="answers"></div>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+        </article>
+        <div class="controls"><button class="button" id="nextButton" type="button" disabled>Next scenario</button></div>
+      </section>
+      <section id="result" class="result hidden" aria-live="polite"></section>
+      <p class="footer-note">A just-for-fun quiz about common basketball decisions—not a substitute for your coach's instructions.</p>
+    </main>
+  </div>
+  <script>
+    const questions = [
+      { prompt: "A teammate is open near the basket while two defenders close in on you. What is the best first thought?", options: ["Force a difficult shot", "Look for the open teammate", "Stop playing and wait"], answer: 1, why: "Moving the ball to an open teammate can create a higher-quality shot." },
+      { prompt: "You catch the ball with a defender close and your feet off balance. What helps you make a controlled play?", options: ["Regain balance and stay composed", "Throw the ball toward the hoop immediately", "Turn your back and close your eyes"], answer: 0, why: "Balance and composure help you see the floor and choose a safe next action." },
+      { prompt: "Your team loses the ball. What should you do first?", options: ["Watch the other team", "React and get back on defense", "Argue about the last play"], answer: 1, why: "A quick transition back on defense gives your teammates support." },
+      { prompt: "A teammate makes a mistake. What response helps the team most?", options: ["Offer encouragement and focus on the next play", "Blame them loudly", "Stop communicating"], answer: 0, why: "Positive communication keeps teammates connected and focused." },
+      { prompt: "You have space to shoot, but you are not balanced. What is a sensible choice?", options: ["Take the shot regardless", "Reset your feet or make the next pass", "Throw the ball high in the air"], answer: 1, why: "A balanced shot or a good pass is usually more controlled than rushing." },
+      { prompt: "A teammate is driving toward the basket. How can you help without crowding them?", options: ["Move to a useful open space and stay ready", "Stand directly in their path", "Turn away from the play"], answer: 0, why: "Spacing gives the driver room and creates another option for the offense." },
+      { prompt: "Your opponent is moving the ball quickly. What is a strong defensive habit?", options: ["Communicate and stay aware of both ball and player", "Focus only on the scoreboard", "Leave your position without telling anyone"], answer: 0, why: "Communication and awareness help a defense move together." },
+      { prompt: "A play does not work out. What is the most useful takeaway?", options: ["Give up for the rest of the game", "Notice what happened and prepare for the next possession", "Decide practice is pointless"], answer: 1, why: "Reflect briefly, learn what you can, and bring your focus to the next possession." }
+    ];
+    const total = questions.length;
+    let order = [];
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    const $ = (id) => document.getElementById(id);
+    const bestKey = "courtIqBestScore";
+    const readBest = () => {
+      try { return Number(localStorage.getItem(bestKey)) || 0; }
+      catch (error) { return 0; }
+    };
+    function shuffle(items) {
+      const copy = items.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+    function startGame() {
+      order = shuffle(questions.map((_, index) => index));
+      current = 0;
+      score = 0;
+      answered = false;
+      $("game").classList.remove("hidden");
+      $("result").classList.add("hidden");
+      renderQuestion();
+    }
+    function renderQuestion() {
+      const question = questions[order[current]];
+      answered = false;
+      $("questionCount").textContent = `${current + 1} / ${total}`;
+      $("questionLabel").textContent = `Scenario ${current + 1}`;
+      $("questionText").textContent = question.prompt;
+      $("score").textContent = score;
+      $("bestScore").textContent = readBest();
+      $("feedback").textContent = "Choose the response you think works best.";
+      $("nextButton").disabled = true;
+      $("nextButton").textContent = current === total - 1 ? "See my results" : "Next scenario";
+      const progress = $("progressBar");
+      progress.style.width = `${(current / total) * 100}%`;
+      progress.parentElement.setAttribute("aria-valuenow", current);
+      const answers = $("answers");
+      answers.replaceChildren();
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.textContent = option;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answers.append(button);
+      });
+    }
+    function chooseAnswer(selected) {
+      if (answered) return;
+      answered = true;
+      const question = questions[order[current]];
+      const buttons = [...$("answers").children];
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.answer) button.classList.add("correct");
+        else if (index === selected) button.classList.add("incorrect");
+      });
+      const correct = selected === question.answer;
+      if (correct) score++;
+      $("score").textContent = score;
+      $("feedback").textContent = `${correct ? "Nice read." : "Good chance to learn."} ${question.why}`;
+      $("nextButton").disabled = false;
+    }
+    function showResults() {
+      $("game").classList.add("hidden");
+      const best = Math.max(readBest(), score);
+      try { localStorage.setItem(bestKey, String(best)); }
+      catch (error) { /* The game still works if browser storage is unavailable. */ }
+      $("result").classList.remove("hidden");
+      $("result").innerHTML = `<p class="eyebrow">FINAL SCORE</p><h2>${score} out of ${total}</h2><p>${score === total ? "Perfect read—great work." : score >= 5 ? "Solid court awareness. Keep building on it." : "Every possession is a chance to learn. Run it back!"}</p><p><strong>Personal best: ${best} / ${total}</strong></p><button class="button" id="playAgain" type="button">Play again</button>`;
+      $("playAgain").addEventListener("click", startGame);
+    }
+    $("nextButton").addEventListener("click", () => {
+      if (!answered) return;
+      if (current === total - 1) showResults();
+      else { current++; renderQuestion(); }
+    });
+    startGame();
+  </script>
+</body>
+</html>
